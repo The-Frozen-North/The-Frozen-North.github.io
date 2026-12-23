@@ -220,6 +220,19 @@ $$("[data-art]").forEach(el => art.observe(el));
    An area is a grid of tiles, counted from the bottom left. Each one is a picture on the tileset's sheet,
    turned counterclockwise in quarter turns. A tile is 10 metres across, which is also how pins are placed. */
 const LAYERS = {exit: "Exits", boss: "Bosses", quest: "Quests", shop: "Merchants", npc: "People", chest: "Good chests", enemy: "Enemies", note: "Map notes", spawn: "Random spawns"};
+/* Pins show the game's own portrait when the creature or object has one, and a symbol for the kind otherwise. */
+const GLYPHS = {
+  exit: '<path d="M14 4h5v16h-5"/><path d="M4 12h10M10 8l4 4-4 4"/>',
+  boss: '<path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.2 4.2 3 5v3h8v-3c1.8-.8 3-2.4 3-5a7 7 0 0 0-7-7z"/><path d="M10 18v3M14 18v3"/><circle cx="9.5" cy="10.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.5" cy="10.5" r="1.4" fill="currentColor" stroke="none"/>',
+  quest: '<path d="M12 4v10"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/>',
+  shop: '<path d="M9 4h6l-2 3h-2z"/><path d="M11 7c-4 2-6 5-6 8a5 5 0 0 0 5 5h4a5 5 0 0 0 5-5c0-3-2-6-6-8"/>',
+  npc: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>',
+  chest: '<path d="M4 10h16v9H4z"/><path d="M4 10c0-3 2-5 4-5h8c2 0 4 2 4 5"/><path d="M11 10v3h2v-3"/>',
+  enemy: '<path d="M19 5L9 15M19 5h-3.5M19 5v3.5M6 12l6 6M7.5 16.5L4 20"/>',
+  note: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+  spawn: '<path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.2V15"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/>',
+};
+const glyph = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[k] || ""}</svg>`;
 const map = $("[data-map]");
 if (map) {
   const d = JSON.parse(map.dataset.map), view = $(".view", map), sheet = $(".sheet", map), canvas = $("canvas", map), pins = $(".pins", map);
@@ -241,11 +254,14 @@ if (map) {
   };
   img.src = d.sheet;
   const kinds = Object.keys(LAYERS).filter(k => d.pins.some(p => p[0] === k));
-  pins.innerHTML = d.pins.map(([k, x, y, t, u]) => {
+  pins.innerHTML = d.pins.map(([k, x, y, t, u, p]) => {
     const at = `left:${x / 10 * T}px;top:${H - y / 10 * T}px`, tag = u ? "a" : "span";
-    return `<${tag} class="pin ${k}" ${u ? `href="${u}"` : 'tabindex="0"'} style="${at}" aria-label="${esc(t)}"><i></i><span>${esc(t)}</span></${tag}>`;
+    const face = p ? `<img src="/p/${esc(p)}.webp" alt="" decoding="async">` : "";
+    return `<${tag} class="pin ${k}${p ? " pic" : ""}" ${u ? `href="${u}"` : 'tabindex="0"'} style="${at}" aria-label="${esc(t)}"><i>${glyph(k)}${face}</i><span>${esc(t)}</span></${tag}>`;
   }).join("");
-  $(".layers", map).innerHTML = kinds.map(k => `<label class="${k}"><input type="checkbox" value="${k}"${k === "spawn" || k === "note" ? "" : " checked"}><i></i>${LAYERS[k]}</label>`).join("");
+  // a portrait that fails to load leaves the symbol showing
+  pins.addEventListener("error", e => { if (e.target.tagName === "IMG") { e.target.closest(".pin")?.classList.remove("pic"); e.target.remove(); } }, true);
+  $(".layers", map).innerHTML = kinds.map(k => `<label class="${k}"><input type="checkbox" value="${k}"${k === "spawn" || k === "note" ? "" : " checked"}><i>${glyph(k)}</i>${LAYERS[k]}</label>`).join("");
   const layers = () => $$(".layers input", map).forEach(c => pins.classList.toggle("no-" + c.value, !c.checked));
   $(".layers", map).addEventListener("change", layers);
   layers();

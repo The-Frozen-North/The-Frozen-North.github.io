@@ -488,9 +488,9 @@ class World:
                     c["where"].setdefault(area["id"], "event")
                     if shop and "travel" in ref:
                         c["shop"] = shop[1].lower()
-        mark = lambda kind, o, label, url=None: area["marks"].append({
+        mark = lambda kind, o, label, url=None, pic=None: area["marks"].append({
             "k": kind, "x": round(o.get("XPosition", o.get("X", 0)), 1), "y": round(o.get("YPosition", o.get("Y", 0)), 1),
-            "t": label, "u": url})
+            "t": label, "u": url, "p": pic})
         # random spawns
         for i in range(1, 10):
             enc = self.encounter(var.get(f"random{i}"))
@@ -518,9 +518,9 @@ class World:
                 c["shop"] = shop.lower()
             special = c["boss"] or shop or c["quests"] or c["kind"] == "companion"
             if c["kind"] == "enemy":
-                mark("boss" if c["boss"] else "enemy", o, c["name"], ("creatures", c["slug"]))
+                mark("boss" if c["boss"] else "enemy", o, c["name"], ("creatures", c["slug"]), c["portrait"])
             elif special or o.get("Conversation") and len(self.d.text(o.get("FirstName"))) > 2 and not c["name"].endswith("er"):
-                mark("shop" if shop else "quest" if c["quests"] else "npc", o, c["name"], ("creatures", c["slug"]))
+                mark("shop" if shop else "quest" if c["quests"] else "npc", o, c["name"], ("creatures", c["slug"]), c["portrait"])
         for b, o, key in self.links[area["id"]]:
             if b == area["id"] or b not in self.areas:
                 continue
@@ -536,19 +536,20 @@ class World:
                 if t:
                     mark("note", o, t)
         for o in g.get("Placeable List") or []:
-            v = {**variables(d.res["utp"].get((o.get("TemplateResRef") or "").lower(), {})), **variables(o)}
+            tpl = d.res["utp"].get((o.get("TemplateResRef") or "").lower(), {})
+            v = {**variables(tpl), **variables(o)}
             name = d.text(o.get("LocName")) or "Object"
             size = v.get("treasure")
+            pic = self.portrait(o) or self.portrait(tpl)
             if any(re.fullmatch(r"quest\d+", k) for k in v):
                 src = {"object": name}
                 self.quest_vars(v, src, area)
-                mark("quest", o, name)
+                mark("quest", o, name, None, pic)
             elif size in ("low", "medium", "high"):
                 area["treasure"][size] += 1
-                tpl = d.res["utp"].get((o.get("TemplateResRef") or "").lower(), {})
-                area["containers"][(name, size, self.portrait(o) or self.portrait(tpl))] += 1
+                area["containers"][(name, size, pic)] += 1
                 if size == "high" or v.get("boss"):
-                    mark("chest", o, name)
+                    mark("chest", o, name, None, pic)
             if size and o.get("Locked"):
                 area["locks"].append(self.lock(o, name))
             for e in o.get("ItemList") or []:

@@ -393,7 +393,9 @@ class Site:
                 key = (p["k"], p["t"], round(p["x"] / 3), round(p["y"] / 3))
                 if key not in seen:
                     seen.add(key)
-                    pins.append([p["k"], p["x"], p["y"], p["t"], u])
+                    pins.append([p["k"], p["x"], p["y"], p["t"], u] + ([p["p"]] if p.get("p") else []))
+                    if p.get("p"):
+                        self.extra_portraits.add(p["p"])
             data = {"w": a["w"], "h": a["h"], "size": s["size"], "cols": s["cols"], "sheet": f"/maps/{a['tileset']}.webp?v={self.env.globals['v']}",
                     "tiles": [x for t, r in a["tiles"] for x in (s["index"][t], r)], "pins": pins}
             level = f"Level {a['cr']}" if a["cr"] else "Safe area"
