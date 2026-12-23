@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 # git author name -> the name people know them by (the in-game credits list uses these)
 NAMES = {
-    "Brian To": "b5635", "b5635": "b5635", "dyenchay": "b5635",
+    "Brian To": "b5635", "b5635": "b5635", "dyenchay": "dyenchay",
     "Logg-y": "Loggy",
     "Sean O'Brien": "Qlippoth", "SeanMJOBrien": "Qlippoth", "seano": "Qlippoth",
     "Ed Burke (tinygiant)": "tinygiant98", "Ed Burke": "tinygiant98",

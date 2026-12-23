@@ -4,7 +4,7 @@
   "treasure": "From the community's <a href=\"https://docs.google.com/document/d/1MuobXGEgmDkli41MOa0MP3_f9WqZEI0bc1aZkjuPsM4/\">TFN Treasure Map Guide</a>. The treasure map system was made by Loggy.",
   "wiki": "Written by b5635 for the <a href=\"https://github.com/The-Frozen-North/tfn-module/wiki\">server wiki</a>.",
   "wiki-loggy": "Written by b5635 for the <a href=\"https://github.com/The-Frozen-North/tfn-module/wiki\">server wiki</a>, with additions by Loggy.",
-  "author": "Written by b5635.",
+  "author": "Written by dyenchay.",
   "code": "Worked out from the server's own scripts and data in <a href=\"https://github.com/The-Frozen-North/tfn-module\">tfn-module</a>."
  },
  "areas": {
@@ -79,7 +79,8 @@
     "b5635"
    ],
    "with": [
-    "Qlippoth"
+    "Qlippoth",
+    "dyenchay"
    ]
   },
   "begg_cloak": {
@@ -438,7 +439,7 @@
   },
   "hr_eisen": {
    "by": [
-    "b5635"
+    "dyenchay"
    ],
    "with": []
   },
@@ -630,7 +631,9 @@
    "by": [
     "b5635"
    ],
-   "with": []
+   "with": [
+    "dyenchay"
+   ]
   },
   "luskan_southroad": {
    "by": [
