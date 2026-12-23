@@ -4,6 +4,7 @@ section: Mechanics
 order: 20
 url: gameplay-mechanics/ability-benefits
 summary: What Charisma and Wisdom do here.
+credit: wiki
 ---
 
 ## Charisma

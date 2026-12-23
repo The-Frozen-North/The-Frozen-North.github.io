@@ -87,7 +87,7 @@ kbd { font: 12px monospace; border: 1px solid var(--line); border-radius: 4px; p
 .show { flex: none; width: 200px; min-height: 240px; display: grid; place-items: center; padding: 20px; border-radius: 10px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 45%, #2b3f54, var(--panel) 75%); }
 .props { list-style: none; padding: 0; margin: 0 0 18px; } .props li { padding: 3px 0; color: #a9dcff; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 18px; margin: 0 0 18px; } .facts dt { color: var(--dim); } .facts dd { margin: 0; }
-.lore { max-width: 70ch; color: #bccad8; } .lore p { margin: 0 0 .8em; } .note, .credit { color: var(--dim); font-size: .93rem; }
+.lore { max-width: 70ch; color: #bccad8; } .lore p { margin: 0 0 .8em; } .note, .credit { color: var(--dim); font-size: .93rem; } .ingame { white-space: normal; line-height: 1.6; padding: .8em 1em; border-left: 3px solid var(--dim); margin: 0 0 1.5em; }
 .rows { list-style: none; padding: 0; margin: 0 0 14px; } .rows li { padding: 6px 0; border-bottom: 1px solid var(--line); } .rows small { color: var(--dim); }
 .rows.cols { columns: 340px; column-gap: 34px; } .rows.cols li { break-inside: avoid; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; }

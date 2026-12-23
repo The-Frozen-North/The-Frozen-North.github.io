@@ -53,6 +53,7 @@ class Site:
         self.env.filters.update(cr=cr, paras=paras)
         self.paths, self.search = [], []
         self.zips = {}
+        self.credits = json.loads((ROOT / "content" / "credits.json").read_text("utf8"))
 
     # ---- output helpers -------------------------------------------------
     def write(self, path, data):
@@ -170,6 +171,8 @@ class Site:
             sections[p["section"]].append(p)
         self.pages, sections = pages, list(sections.items())
         for i, p in enumerate(pages):
+            if "{credits}" in p["body"]:
+                p["body"] = p["body"].replace("{credits}", self.credits_body(pages))
             md = markdown.Markdown(extensions=["tables", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "2-4"}})
             body = md.convert(p["body"])
             toc = []
@@ -185,7 +188,8 @@ class Site:
             self.search.append(["Guide", p["title"], p["path"], p.get("summary", ""), 0, plain(chunks[0])])
             for k in range(1, len(chunks), 3):
                 self.search.append(["Guide", plain(chunks[k + 1]), f"{p['path']}#{chunks[k]}", p["title"], 0, plain(chunks[k + 2])])
-            self.page(p["path"], "guide.html", p["title"], page=p, summary=p.get("summary"), html=Markup(self.autolink(body)), toc=toc,
+            credit = Markup(self.credits["guides"][p["credit"]]) if p.get("credit") else None
+            self.page(p["path"], "guide.html", p["title"], page=p, summary=p.get("summary"), html=Markup(self.autolink(body)), toc=toc, credit=credit,
                       sections=sections, prev=pages[i - 1] if i else None, next=pages[i + 1] if i + 1 < len(pages) else None)
         self.page("/guide/", "guides.html", "Guide", sections=sections)
         shutil.copytree(ROOT / "content" / "images", self.out / "guide" / "images")
@@ -193,6 +197,34 @@ class Site:
             self.write(f"{old}/index.html", f'<!doctype html><title>Moved</title><meta http-equiv="refresh" content="0;url={new}"><a href="{new}">Moved here</a>')
 
     # ---- entities -------------------------------------------------------
+    def credits_body(self, pages):
+        """The credits page: the module's own in-game credits, word for word, then who made each guide and area."""
+        d = self.w.d
+        out = []
+        board = d.res["utp"].get("credits")
+        if board:
+            lines = []
+            for line in d.text(board.get("Description")).replace("\r", "").split("\n"):
+                line = html.escape(line.strip())
+                lines.append(re.sub(r"(https?://\S+)", r'<a href="\1">\1</a>', line))
+            out.append('<div class="ingame">\n' + "<br>\n".join(lines) + "\n</div>\n")
+        out.append("## Guides\n")
+        for p in pages:
+            if p.get("credit"):
+                text = re.sub(r"<[^>]+>", "", self.credits["guides"][p["credit"]])
+                out.append(f"- [{p['title']}]({p['path']}): {text}")
+        out.append("\n## Areas\n")
+        by_id = {a["id"]: a for a in self.w.areas.values()}
+        people = defaultdict(list)
+        for aid, c in self.credits.get("areas", {}).items():
+            if aid in by_id:
+                for name in c["by"]:
+                    people[name].append(by_id[aid])
+        for name, areas in sorted(people.items(), key=lambda x: (-len(x[1]), x[0].lower())):
+            links = ", ".join(f"[{a['name']}](/areas/{a['slug']}/)" for a in sorted(areas, key=lambda a: a["name"]))
+            out.append(f"### {name}\n\n{links}\n")
+        return "\n".join(out)
+
     def icon_row(self, i):
         ic = i["icon"]
         return [*ic["size"], ic["dyed"], ic["dyes"]] if ic.get("dyed") else [*ic["size"], ic["parts"]]
@@ -292,7 +324,7 @@ class Site:
                     "tiles": [x for t, r in a["tiles"] for x in (s["index"][t], r)], "pins": pins}
             level = f"Level {a['cr']}" if a["cr"] else "Safe area"
             self.search.append(["Area", a["name"], f"/areas/{a['slug']}/", level, 0])
-            self.page(f"/areas/{a['slug']}/", "area.html", a["name"], a=a, mapdata=json.dumps(data, separators=(",", ":")), found=found[a["slug"]],
+            self.page(f"/areas/{a['slug']}/", "area.html", a["name"], a=a, credit=self.credits.get("areas", {}).get(a["id"]), mapdata=json.dumps(data, separators=(",", ":")), found=found[a["slug"]],
                       summary=f"Map of {a['name']}, with exits, enemies, quests and treasure.", og_image=f"/l/{a['screen']}.webp" if a["screen"] else None)
             region = a["region"]
             regions["Boats and ships" if region.startswith("On a ") else region].append(a)

@@ -4,6 +4,7 @@
 {{ m.crumbs('/areas/', 'Areas') }}
 <h1>{{ a.name }}</h1>
 <p class="chips">{% if a.cr %}<span>Level {{ a.cr }}</span>{% endif %}{% if a.setting %}<span>{{ a.setting }}</span>{% endif %}{% if a.norest %}<span>No resting</span>{% endif %}{% if a.ambush %}<span>Resting can be ambushed</span>{% endif %}{% if a.trapped %}<span>Traps</span>{% endif %}</p>
+{% if credit %}<p class="credit">Made by {{ credit.by|join(' and ') }}{% if credit.with %}, with work by {{ credit.with|join(', ') }}{% endif %}. <a href="/guide/credits/">Credits</a></p>{% endif %}
 </div></section>
 <div class="wrap">
 <section class="map" data-map='{{ mapdata }}'>

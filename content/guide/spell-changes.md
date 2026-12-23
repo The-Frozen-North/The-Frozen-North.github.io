@@ -4,6 +4,7 @@ section: Mechanics
 order: 24
 url: gameplay-mechanics/spell-changes
 summary: Spell changes, stacking and polymorph.
+credit: wiki-loggy
 ---
 
 ## General
@@ -19,7 +20,7 @@ summary: Spell changes, stacking and polymorph.
 
 ## Aid and Bless
 
-- These do not stack with each other.
+- Does not stack with each other.
 - Bless does not affect the caster.
 
 ## Bigby's Forceful Hand
@@ -36,14 +37,14 @@ summary: Spell changes, stacking and polymorph.
 
 ## Divine Favor, Divine Power, Prayer, Battletide
 
-- These do not stack. If one buff is added, all others are removed.
+- Does not stack. If one buff is added, all others are removed.
 
 ## Shield of Faith, Magic Vestment (Armor), Magic Vestment (Shield)
 
-- These do not stack. If one buff is added, all others are removed.
+- Does not stack. If one buff is added, all others are removed.
 - Magic vestment scales every four levels.
 
-## Flame Weapon
+## Flame Weapon and Darkfire
 
 - Static 1d4 fire damage.
 

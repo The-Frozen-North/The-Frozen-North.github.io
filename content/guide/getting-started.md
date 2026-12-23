@@ -3,6 +3,7 @@ title: Getting started
 section: Basics
 order: 1
 summary: Connecting, your first hour, henchmen, death, horses and houses.
+credit: wiki
 ---
 
 ## Connecting
@@ -18,57 +19,66 @@ If you get stuck, ask on [Discord](https://discord.gg/qKqRUDZ).
 
 ## Quests
 
-When you first arrive, speak with Sedos. She starts you at the academy. Do the training downstairs (it's a free level), report back to her, and pick up the rest of the quests.
+* There is a main quest. When you first enter, you should speak with Sedos, who will initiate you into the academy. You can get some training downstairs (free level up!), after which you should report back to Sedos and retrieve the remaining quests.
+* There are quite a few side-quests. If an NPC is named, it is likely they are a source of interest and may have a side-quest for you!
 
-There are plenty of side quests too. If an NPC has a name, they probably have something for you. The [quests page](/quests/) lists them all, spoilers included.
+## Item Rarity
 
-## Henchmen
+* Certain item types are more rare than the others. As an example, bows, longswords, greatswords, axes, etc. are the most common types of items, and you will find more good ones of that type than others, whereas item types such as scimitars, full-plate, and shurikens are one of more rarer types. So, it's a good idea to focus or specialize on the more common item types.
 
-- Recruit them for free at the Trade of Blades. They take a share of the loot and gold.
-- They help a lot in hard fights. There's no limit on how many you can have, but each one after the first needs a Persuade check, and the check gets harder every time.
+## Experience
 
-## Militia recruits
+* XP percentage is increased/decreased based on your wisdom.
+* Multi-class XP penalties are disabled.
+* Having at least one level in your favored class will grant bonus XP. Alternatively for humans and half-elves, being dual or multi-classed applies an XP bonus.
 
-- They join for free once you finish the academy. If a quest is too hard, bring some.
-- They don't take a cut of your loot like henchmen do, but they still lower the XP you get from kills.
-- As with henchmen, each extra recruit needs a harder Persuade check.
+## Henchman
 
-## Resting
+* Henchman can be recruited for free in the Trade of Blades in exchange for some of the loot and gold.
+* They can be quite useful in overcoming difficult encounters, and there is no limit to how many you can have at once. However, recruiting more than one will require a persuade check, with increasing difficulty based on how many you have.
 
-- Resting in a dangerous area can trigger an ambush. A ranger or druid in the party lowers the chance.
-- Rests are linked, so several players resting near each other won't cause several ambushes.
-- Enemies from an ambush give less XP and never drop loot.
+## Militia Recruits
+
+* Militia can join you after you have finished the academy, free of charge. If you are having difficulty in a quest, it can be wise to take advantage of the militia.
+* Note that unlike henchman, they will not decrease your loot. However, they will still detract from XP gained.
+* Recruiting more than one militia recruit will require a persuasion check, with increasing difficulty based off the amount you currently have.
+
+## Resting Encounters
+
+* Resting in a dangerous area has a chance to cause an ambush. Having a level in ranger or being partied with one will reduce this chance.
+* Rests are linked, so it is not possible to cause multiple ambushes when more than one player is resting nearby.
+* Enemies encountered from rest give reduced XP and never drop loot.
 
 ## Merchants
 
-- Different districts have different merchants. See [who sells what](/merchants/).
-- Pawnshops, such as Olgerd's in the Docks, pay the best prices.
-- Items you sell to a store end up in the local pawnshop.
-- Only Eltoora in the Cloaktower identifies items.
-- Charisma and Appraise both change the prices you get.
+* Certain districts have different kinds of merchants.
+* Pawnshops such as Olgerd in the Docks district will buy items at the best price.
+* Items sold to stores will be transferred to their local pawnshops.
+* Only Eltoora in the Cloaktower will identify items.
+* Buying and selling items are affected by both your charisma score and your appraisal skill.
 
-## Death and revival
+## Death and Revival
 
-- Respawning costs XP and gold and takes you to the nearest Temple of Tyr. You never lose XP below your current level.
-- You and your henchmen get back up on your own if a friend is still standing nearby, like in NWN2 or KotOR. You only stay down if the whole party drops, so travel with someone, even if it's just a henchman.
-- Each revival adds a constitution penalty that stacks. Respawning or healing at a temple clears it. After three revivals you need Raise Dead or a respawn.
+* Respawning results in loss of XP and Gold, and will teleport you to the nearest Temple of Tyr. You will never lose XP below your current level.
+* You and your henchman will be automatically revived if there is a friend nearby. This is similar to NWN 2/KotoR. Only a complete party wipe means no recovery. Therefore, it is a good idea to travel with a friend, even if it is a henchman for the possibility to be revived and prevent the loss of XP and gold.
+* This mechanic applies a stacking constitution penalty that can only be removed by respawning or healing at a temple. Also, you can only be revived by this revival mechanic three times, afterwards you can only come back through respawning or through raise dead.
 
 ## Re-leveling
 
-Made a mistake when leveling? Talk to Geldar at the academy in the Beggar's Nest. He puts you back to level 1 and gives you your XP back, for a fee. You can persuade him to charge less.
+* If you have made a mistake when leveling up, etc. you can go to the Academy in the Beggar's Nest district and talk to Geldar. He can put you back to level 1 and give you the equivalent of your current experience - for a modest fee, of course. As always, he can persuaded for a lower cost.
 
-## Changing how your items look
+## Changing Item Appearances
 
-Divine Elegance in the Blacklake district lets you modify and dye your gear. You pay to get in, and Persuade lowers the price.
+* You can modify and dye your items in the Divine Elegance shop in the Blacklake district in Neverwinter. You will have to pay before entering, but you can use persuasion for a lower cost.
 
 ## Horses
 
-- Buy a horse summoning stone from the stables outside Neverwinter.
-- You can't summon a horse in combat. While mounted you can't use traps, lockpicking, stealth or pickpocketing.
-- Riding gives you 30% spell failure, -2 AC and -1 AB. Ranks in Ride bring the spell failure down.
+* Horse summoning stones can be bought at a stables outside of Neverwinter, providing quick travel.
+* Horses cannot be summoned in combat, and the following cannot be used while mounted: traps, lockpicking, stealth, and pickpocketing.
+* When mounted, 30% spell failure, -2 AC, and -1 AB is applied due to size (doesn't stack with the penalty with ranged weapons). The spell failure can be reduced by more ranks in the Ride skill.
 
 ## Housing
 
-- Look for vacant houses in Neverwinter and use the door to buy one.
-- There are three tiers, with different costs, features and storage.
-- You get one house per CD key, and all your characters on that key can use it.
+* You can purchase houses in Neverwinter by looking around for vacant houses and interacting with the door.
+* There are three tiers of houses, each with their own features, costs, storage capabilities, etc.
+* You can only have one house per CD key. All of your characters under the same CD key will be able to use the house.

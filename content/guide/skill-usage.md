@@ -4,6 +4,7 @@ section: Mechanics
 order: 22
 url: gameplay-mechanics/skill-usage
 summary: What each skill is good for.
+credit: wiki
 ---
 
 ## Bluff
@@ -15,7 +16,7 @@ summary: What each skill is good for.
 
 - Used in most services to get a discount.
 - Used to persuade more than one henchman or follower to join your party.
-- Tip: Always try the persuade option before paying full price. You might get a lucky roll and save some coin.
+- Tip: Always try the persuade option before paying full price - who knows, you might get a lucky roll and save yourself some coin.
 
 ## Appraise
 

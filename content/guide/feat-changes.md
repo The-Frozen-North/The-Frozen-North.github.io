@@ -4,6 +4,7 @@ section: Mechanics
 order: 23
 url: gameplay-mechanics/feat-changes
 summary: Feat changes.
+credit: wiki-loggy
 ---
 
 ## Divine Wrath

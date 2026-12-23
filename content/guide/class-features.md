@@ -4,6 +4,7 @@ section: Mechanics
 order: 21
 url: gameplay-mechanics/class-features
 summary: Class changes.
+credit: wiki
 ---
 
 ## Champion of Torm
