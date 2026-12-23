@@ -53,6 +53,7 @@ class Site:
         self.env.filters.update(cr=cr, paras=paras)
         self.paths, self.search = [], []
         self.zips = {}
+        self.extra_portraits = set()
         self.credits = json.loads((ROOT / "content" / "credits.json").read_text("utf8"))
 
     # ---- output helpers -------------------------------------------------
@@ -153,6 +154,69 @@ class Site:
             out.append(part)
         return "".join(out)
 
+    def face_html(self, c, note=""):
+        """A portrait card, the same as the ones on area pages. Creatures without a page get no link."""
+        img = f'<img src="/p/{c["portrait"]}.webp" alt="" loading="lazy" width="256" height="400">'
+        tag, href = ("a", f' href="/creatures/{c["slug"]}/"') if c.get("slug") else ("span", "")
+        small = f"<small>{html.escape(note)}</small>" if note else ""
+        return f'<{tag} class="face"{href}>{img}<b>{html.escape(c["name"])}</b>{small}</{tag}>'
+
+    def faces_for(self, refs):
+        """[faces: ref ref] in a guide: creatures by blueprint, whether or not they have a page of their own."""
+        by_ref = {}
+        for c in self.w.creatures.values():
+            by_ref.setdefault(c["ref"], c)
+        out = []
+        for ref in refs:
+            c = by_ref.get(ref)
+            if not c:
+                g = self.w.d.res["utc"].get(ref)
+                if not g:
+                    continue
+                name = re.sub(r"<[^>]*>", "", " ".join(filter(None, (self.w.d.text(g.get("FirstName")), self.w.d.text(g.get("LastName")))))).strip()
+                c = {"name": name, "portrait": self.w.portrait(g)}
+            if c.get("portrait") and c.get("name"):
+                self.extra_portraits.add(c["portrait"])
+                out.append(self.face_html(c))
+        return out
+
+    def decorate(self, body):
+        """Puts faces and art beside the words without touching them: [faces: ...] lines, a row of portraits
+        for the people and creatures each section links to, and an area's load screen under a heading named after it."""
+        slugs = {c["slug"]: c for c in self.w.creatures.values()}
+        screens = {}
+        for a in self.w.areas.values():
+            if a["screen"]:
+                for n in {a["name"], a["short"]}:
+                    screens.setdefault(n.lower(), set()).add(a["screen"])
+        body = re.sub(r"<p>\[faces: ([a-z0-9_ ,]+)\]</p>",
+                      lambda m: '<div class="faces small guide-faces">' + "".join(self.faces_for(re.split(r"[ ,]+", m[1].strip()))) + "</div>", body)
+        parts = re.split(r"(<h[23] id=\"[^\"]+\">.*?</h[23]>)", body)
+        out, shown, seen = [], set(), set()
+        for part in parts:
+            m = re.match(r"<h([23]) id=\"[^\"]+\">(.*?)</h[23]>", part)
+            if m:
+                out.append(part)
+                # walkthrough headings end in a level range, like "Charwood (6)"
+                name = re.sub(r"\s*\([\d\s-]+\)$", "", html.unescape(re.sub(r"<[^>]+>", "", m[2]))).strip().lower()
+                art = screens.get(name, set())
+                if len(art) == 1 and not art & shown:
+                    shown |= art
+                    out.append(f'<img class="area-art" src="/l/{next(iter(art))}.webp" alt="" loading="lazy">')
+                continue
+            if "guide-faces" in part:
+                out.append(part)
+                continue
+            row = []
+            for slug in re.findall(r'href="/creatures/([^/"]+)/"', part):
+                c = slugs.get(slug)
+                # each face once per page, where it first comes up
+                if c and c.get("portrait") and slug not in seen:
+                    seen.add(slug)
+                    row.append(self.face_html(c, c["boss"] or ""))
+            out.append(part + (f'<div class="faces small guide-faces">{"".join(row[:8])}</div>' if row else ""))
+        return "".join(out)
+
     def guides(self):
         self.link_table()
         screens = {a["id"]: a["screen"] for a in self.w.areas.values()}
@@ -189,7 +253,7 @@ class Site:
             for k in range(1, len(chunks), 3):
                 self.search.append(["Guide", plain(chunks[k + 1]), f"{p['path']}#{chunks[k]}", p["title"], 0, plain(chunks[k + 2])])
             credit = Markup(self.credits["guides"][p["credit"]]) if p.get("credit") else None
-            self.page(p["path"], "guide.html", p["title"], page=p, summary=p.get("summary"), html=Markup(self.autolink(body)), toc=toc, credit=credit,
+            self.page(p["path"], "guide.html", p["title"], page=p, summary=p.get("summary"), html=Markup(self.decorate(self.autolink(body))), toc=toc, credit=credit,
                       sections=sections, prev=pages[i - 1] if i else None, next=pages[i + 1] if i + 1 < len(pages) else None)
         self.page("/guide/", "guides.html", "Guide", sections=sections)
         shutil.copytree(ROOT / "content" / "images", self.out / "guide" / "images")
@@ -400,7 +464,7 @@ class Site:
         jobs = [("icons", f"{p}.webp", f"i/{p}.webp", s) for p, s in plain.items()]
         jobs += [("dyeable", f"{p}.png", f"i/{p}.png", s) for p, s in dyed.items()]
         jobs += [("dyeable", f"{p}.png", f"i/{p}.png", None) for p in PALETTES]
-        jobs += [("portraits", f"{p}.webp", f"p/{p}.webp", None) for p in {c["portrait"] for c in w.creatures.values()} - {None}]
+        jobs += [("portraits", f"{p}.webp", f"p/{p}.webp", None) for p in ({c["portrait"] for c in w.creatures.values()} | self.extra_portraits) - {None}]
         jobs += [("loadscreens", f"{s}.webp", f"l/{s}.webp", None) for s in {a["screen"] for a in w.areas.values()} - {None}]
         blobs = [(self.art(z, n), out, size) for z, n, out, size in jobs]
 

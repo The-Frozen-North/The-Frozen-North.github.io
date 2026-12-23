@@ -143,3 +143,6 @@ kbd { font: 12px monospace; border: 1px solid var(--line); border-radius: 4px; p
   .table thead { display: none; } .table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); } .table td { display: block; border: 0; padding: 1px 0; } .table td:empty { display: none; } .table td[data-h]::before { content: attr(data-h) ": "; color: var(--dim); }
 }
 @media (prefers-reduced-motion: no-preference) { .face, .card, .slot, .acts a, .cards a { transition: border-color .15s; } html { scroll-behavior: smooth; } }
+
+.guide-faces { margin: 14px 0 22px; } .prose .area-art { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: 6px 0 16px; }
+.prose .face img { margin: 0 0 7px; border: 0; border-radius: 0; }

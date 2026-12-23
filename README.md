@@ -27,6 +27,8 @@ python build.py --module ../tfn-module --serve
 
 Guide pages are markdown files in `content/guide/`. The bit at the top sets the title, section and order. Names of items, creatures, areas and quests turn into links on their own.
 
+Portraits get added on their own too: each section ends with a row of faces for the people and creatures it links to, and a heading named after an area gets that area's load screen under it. To show creatures the text doesn't name, put `[faces: ref ref]` on a line of its own, using their blueprint resrefs.
+
 ## Credits
 
 `content/credits.json` holds who made each area and the credit line for each guide. Guides pick theirs with `credit:` at the top. Area credits come from tfn-module's history: with a full clone of the module, run `python tools/area_credits.py ../tfn-module` to refresh them. The credits page also shows the module's own in-game credits board word for word.
