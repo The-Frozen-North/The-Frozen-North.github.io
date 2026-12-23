@@ -139,8 +139,8 @@ const between = (v, a, b) => (a === "" || v >= +a) && (b === "" || v <= +b);
 const LISTS = {
   items: {
     text: r => `${r[1]} ${r[2]} ${r[8].join(" ")}`,
-    keep: (r, f) => (!f.group || r[3] === f.group) && (!f.tier || r[4].includes(+f.tier)) && (!f.kind || r[9].includes(f.kind))
-      && (!f.source || r[10].includes(f.source)) && between(r[6] || 0, f.level0, f.level1),
+    keep: (r, f) => (!f.group || r[3] === f.group) && (!f.tier || f.tier.split(",").some(t => r[4].includes(+t))) && (!f.kind || r[9].includes(f.kind))
+      && (!f.source || r[10].includes(f.source)) && (!f.pool || (f.pool === "any" ? r[11].length > 0 : f.pool.split(",").some(p => r[11].includes(p)))) && between(r[6] || 0, f.level0, f.level1),
     sort: {name: (a, b) => a[1].localeCompare(b[1]), level: (a, b) => (a[6] || 0) - (b[6] || 0) || a[7] - b[7], value: (a, b) => b[7] - a[7]},
     html: r => `<a class="card t${r[4].at(-1) || 0}" href="/items/${r[0]}/">${iconHTML(r[5])}<div><b>${esc(r[1])}</b><small>${esc(r[2])}${r[4].length ? `, tier ${r[4].join(", ")}` : ""}${r[6] ? `, level ${r[6]}` : ""}</small><ul>${strong(r[8]).slice(0, 5).map(p => `<li>${esc(p)}</li>`).join("")}${strong(r[8]).length > 5 ? `<li>and ${strong(r[8]).length - 5} more</li>` : ""}</ul></div></a>`,
   },
@@ -156,7 +156,17 @@ if (form) {
   const name = form.dataset.list, kit = LISTS[name === "items" ? "items" : "creatures"], out = $("#out"), count = $(".count");
   const more = document.createElement("div");
   out.after(more);
-  for (const [k, v] of new URLSearchParams(location.search)) if (form.elements[k]) form.elements[k].value = v;
+  for (const [k, v] of new URLSearchParams(location.search)) {
+    const el = form.elements[k];
+    if (!el) continue;
+    // links can ask for more than one value at once, like tier=4,5, which the menus don't list
+    if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === v)) {
+      const names = v.split(",").map(x => [...el.options].find(o => o.value === x)?.text || x);
+      const run = names.length > 2 && names.every((x, n) => +x === +names[0] + n);
+      el.add(new Option(run ? `${names[0]} to ${names.at(-1)}` : names.join(" or "), v));
+    }
+    el.value = v;
+  }
   let shown = [], done = 0;
   const grow = () => {
     if (done >= shown.length) return;

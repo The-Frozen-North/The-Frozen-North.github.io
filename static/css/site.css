@@ -146,3 +146,5 @@ kbd { font: 12px monospace; border: 1px solid var(--line); border-radius: 4px; p
 
 .guide-faces { margin: 14px 0 22px; } .prose .area-art { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: 6px 0 16px; }
 .prose .face img { margin: 0 0 7px; border: 0; border-radius: 0; }
+.mystery .q { flex: 0 0 64px; height: 64px; align-self: center; display: grid; place-items: center; font-size: 2.2rem; font-weight: 700; color: var(--t); border: 1px dashed var(--t); border-radius: 8px; background: rgba(255,255,255,.03); }
+.mystery .go { color: var(--t); } .mystery:hover .q { border-style: solid; }

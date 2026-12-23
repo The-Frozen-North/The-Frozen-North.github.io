@@ -17,6 +17,11 @@ EVENTS = {
     "eve_travelmer": "Travelling merchant", "eve_travelmer_nw": "Travelling merchant", "eve_wilderness": "Wild animals",
     "eve_wolves": "Wolves",
 }
+# the loot tables (seeded treasure chests) each LOOT_TYPE_ constant in inc_lootselect rolls from
+LOOT_POOLS = {"MISCCONS": {"misccons"}, "MISC": {"misc"}, "SCROLL": {"scrolls"}, "POTION": {"potions"}, "WEAPON_MELEE": {"melee"},
+              "WEAPON_RANGE": {"range"}, "ARMOR": {"armor"}, "APPAREL": {"apparel"}, "JEWEL": {"jewels"}}
+LOOT_POOLS.update(EQUIPPABLE={"melee", "range", "armor", "apparel"}, CONSUMABLE={"scrolls", "potions", "misccons"},
+                  ANY=set().union(*LOOT_POOLS.values()))
 LOOT_WORDS = {"MISCCONS": "consumables", "MISC": "miscellaneous", "SCROLL": "scrolls", "POTION": "potions",
               "WEAPON_MELEE": "melee weapons", "WEAPON_RANGE": "ranged weapons", "ARMOR": "armor", "APPAREL": "apparel",
               "JEWEL": "jewelry", "ANY": "anything", "EQUIPPABLE": "equipment", "CONSUMABLE": "consumables"}
@@ -169,6 +174,7 @@ class World:
                 it = self.add_item(g, ref, unique=unique, loot=True)
             if tier not in it["tiers"]:
                 it["tiers"].append(tier)
+            it.setdefault("pools", set()).add(kind.lower())
             it["rarity"] = it["rarity"] or rarity
             self.chests[chest].append(it)
 
@@ -590,13 +596,14 @@ class World:
             random = []
             for tier, kind in re.findall(r"SelectLootItemFixedTier\w*\(\s*\w+\s*,\s*(\w+)\s*,\s*LOOT_TYPE_(\w+)", script):
                 label = LOOT_WORDS.get(kind, kind.lower())
-                if (tier, label) not in random:
-                    random.append((tier, label))
-            tiers = defaultdict(set)
-            for tier, label in random:
+                if (tier, label, kind) not in random:
+                    random.append((tier, label, kind))
+            tiers, pools = defaultdict(set), defaultdict(set)
+            for tier, label, kind in random:
                 tiers[label].add(int(tier) if tier.isdigit() else 0)
+                pools[label] |= LOOT_POOLS.get(kind, set())
             shop = {"tag": tag, "name": d.text(g.get("LocName")), "owners": [c], "stock": stock,
-                    "random": [(label, sorted(t - {0})) for label, t in tiers.items()],
+                    "random": [(label, sorted(t - {0}), sorted(pools[label])) for label, t in tiers.items()],
                     "markup": g.get("MarkUp"), "markdown": g.get("MarkDown"), "gold": g.get("StoreGold", -1),
                     "maxbuy": g.get("MaxBuyPrice", -1), "identify": g.get("IdentifyPrice", -1),
                     "slug": self.slug("merchants", c["name"], tag)}

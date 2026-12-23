@@ -5,7 +5,8 @@
 <h1>{{ title }}</h1>
 <div class="faces small">{% for c in s.owners %}{{ m.face(c) }}{% endfor %}</div>
 <section><h2>Where</h2><ul class="rows cols">{% for a in s.areas|unique(attribute='slug') %}<li>{{ m.area(a) }}</li>{% endfor %}</ul></section>
-{% if s.random %}<section><h2>Random stock</h2><ul class="rows">{% for label, tiers in s.random %}<li>{{ label|capitalize }}{% if tiers %}, tier {{ tiers|join(', ') }}{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% if s.mystery %}<section><h2>Random stock</h2><p class="note">Picked at random from the loot tables, so it changes. Each card shows what it could be.</p>
+<div class="grid">{% for r in s.mystery %}<a class="card mystery t{{ r.tiers[-1] if r.tiers else 0 }}" href="{{ r.url }}"><span class="q" aria-hidden="true">?</span><div><b>{{ r.label|capitalize }}</b><small>{{ r.when }}</small><ul><li>One of {{ r.count }} items</li><li class="go">See what it could be</li></ul></div></a>{% endfor %}</div></section>{% endif %}
 {% for g, list in groups %}<section><h2>{{ g }}</h2>{{ m.itemrow(list) }}</section>{% endfor %}
 {% if not s.stock and not s.random %}<p>No fixed stock. Talk to them in game to see what they offer.</p>{% endif %}
 </div>

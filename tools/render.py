@@ -7,6 +7,7 @@ import math
 import re
 import shutil
 import zipfile
+from urllib.parse import urlencode
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -27,6 +28,8 @@ NAV = [("/guide/", "Guide"), ("/items/", "Items"), ("/enemies/", "Enemies"), ("/
        ("/merchants/", "Merchants"), ("/people/", "People")]
 WALK_ART = {"walkthrough-neverwinter": "begg", "walkthrough-north": "nwood_heart", "walkthrough-south": "highcliff",
             "walkthrough-cure": "mere_lizard1", "walkthrough-underdark": "ud_obelisk"}
+POOL_NAMES = {"melee": "Melee weapons", "range": "Ranged weapons", "armor": "Armor", "apparel": "Apparel", "jewels": "Jewelry",
+              "potions": "Potions", "scrolls": "Scrolls", "misccons": "Consumables", "misc": "Miscellaneous", "any": "Any of them"}
 PALETTES = ["pal_skin01", "pal_hair01", "pal_armor01", "pal_armor02", "pal_cloth01", "pal_leath01", "pal_tattoo01"]
 # words that are also names in the game, but almost never mean the page they'd link to
 NO_LINK = {"Neverwinter", "Merchant", "Guard", "Child", "Student", "Patron", "Cook", "Noble", "Shadow", "Horse", "Ranger", "Docks",
@@ -302,7 +305,7 @@ class Site:
         for i in items:
             src = "".join(k for k, v in (("d", i["loot"]), ("s", i["sold"]), ("w", i["worn"]), ("q", i["quests"])) if v)
             rows.append([i["slug"], i["name"], i["type"], i["group"], i["tiers"], self.icon_row(i), i["level"] if i["value"] else 0,
-                         i["value"], i["props"], i["kinds"], src])
+                         i["value"], i["props"], i["kinds"], src, sorted(i.get("pools", ()))])
             sub = i["type"] + (f", tier {i['tiers'][-1]}" if i["tiers"] else "")
             self.search.append(["Item", i["name"], f"/items/{i['slug']}/", sub, self.icon_row(i), " ".join(i["props"])])
             near = sorted((o for o in by_type[i["type"]] if o is not i and o["unique"] and o["loot"]), key=lambda o: abs(o["value"] - i["value"]))[:8]
@@ -317,6 +320,7 @@ class Site:
                       {"name": "tier", "label": "Tier", "options": list("12345")},
                       {"name": "kind", "label": "Property", "options": kinds},
                       {"name": "source", "label": "Source", "options": [("d", "Random loot"), ("s", "Merchants"), ("w", "Worn by creatures"), ("q", "Quests")]},
+                      {"name": "pool", "label": "Loot table", "options": list(POOL_NAMES.items())},
                       {"name": "level", "label": "Level", "max": 12},
                       {"name": "sort", "label": "Sort", "options": [("name", "Name"), ("level", "Level"), ("value", "Value, high to low")]}])
 
@@ -420,7 +424,21 @@ class Site:
     def merchants(self):
         shops = sorted(self.w.merchants.values(), key=lambda s: s["owners"][0]["name"])
         order = {g: n for n, g in enumerate(GROUPS)}
+        loot = [i for i in self.w.items.values() if i.get("pools")]
         for s in shops:
+            # random stock: a card per loot table, linking to the items it can roll
+            s["mystery"] = []
+            for label, tiers, pools in s["random"]:
+                n = sum(1 for i in loot if i["pools"] & set(pools) and (not tiers or set(i["tiers"]) & set(tiers)))
+                pool = "any" if set(pools) >= set(POOL_NAMES) - {"any"} else ",".join(pools)
+                q = urlencode({k: v for k, v in (("pool", pool), ("tier", ",".join(map(str, tiers)))) if v}, safe=",")
+                if not tiers:
+                    when = "Any tier"
+                elif len(tiers) > 2 and tiers == list(range(tiers[0], tiers[-1] + 1)):
+                    when = f"Tiers {tiers[0]} to {tiers[-1]}"
+                else:
+                    when = ("Tier " if len(tiers) == 1 else "Tiers ") + " or ".join(map(str, tiers))
+                s["mystery"].append({"label": label, "tiers": tiers, "when": when, "count": n, "url": f"/items/?{q}"})
             groups = defaultdict(list)
             for i in sorted(s["stock"], key=lambda i: (i["type"], i["value"])):
                 groups[i["group"]].append(i)
