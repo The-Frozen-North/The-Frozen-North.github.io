@@ -1,9 +1,10 @@
-"""Works out who made each area from tfn-module's git history and writes content/credits.json.
+"""Works out who made each area from tfn-module's git history.
+
+The build does this by itself whenever the module checkout has its full history, which build.py's
+own download does. Running it by hand writes the result to content/credits.json, which is what the
+build falls back on when it only has a shallow copy of the module:
 
     python tools/area_credits.py ../tfn-module
-
-The module checkout needs its full history (a normal clone, not --depth 1). The build itself only
-reads content/credits.json, so run this again when areas are added or someone new builds one.
 
 "Made by" is whoever added the area's .are file. "With work by" is anyone else with at least two
 commits that changed that area and no more than two others, so module-wide clean-ups don't count.
@@ -54,12 +55,19 @@ def history(module):
     return commits
 
 
-def main():
-    module = Path(sys.argv[1]).resolve()
-    from tfn import Data
-    from world import World
-    w = World(Data(module))
+def has_history(module):
+    try:
+        out = subprocess.run(["git", "-C", str(module), "rev-parse", "--is-shallow-repository"], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, text=True)
+    except FileNotFoundError:
+        return False
+    return out.returncode == 0 and out.stdout.strip() == "false"
 
+
+def compute(module, w):
+    """{area id: {"by": [...], "with": [...]}} for the areas in world w, or None without the module's history."""
+    if not has_history(module):
+        return None
     first, work = {}, defaultdict(Counter)
     for who, files in history(module):
         touched = set()
@@ -85,7 +93,16 @@ def main():
         extra = sorted(k for k, n in work[a["id"]].items() if n >= 2 and k not in made)
         if made:
             areas[a["id"]] = {"by": made, "with": extra}
+    return areas
 
+
+def main():
+    module = Path(sys.argv[1]).resolve()
+    from tfn import Data
+    from world import World
+    areas = compute(module, World(Data(module)))
+    if areas is None:
+        sys.exit(f"{module} has no git history (it's a shallow or missing clone), so who made each area can't be worked out")
     path = ROOT / "content" / "credits.json"
     data = json.loads(path.read_text("utf8")) if path.exists() else {}
     data["areas"] = areas

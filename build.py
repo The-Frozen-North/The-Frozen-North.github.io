@@ -29,10 +29,12 @@ def fetch_module(ref):
     if not (folder / ".git").exists():
         print("Downloading tfn-module")
         folder.parent.mkdir(exist_ok=True)
-        git("clone", "--depth", "1", "--filter=blob:none", "--no-checkout", REPO, str(folder))
+        # full history, but no file contents until they're needed: the history says who made each area
+        git("clone", "--filter=blob:none", "--no-checkout", REPO, str(folder))
         git("sparse-checkout", "set", *FOLDERS, cwd=folder)
     print("Updating tfn-module")
-    git("fetch", "--depth", "1", "origin", ref, cwd=folder)
+    shallow = git("rev-parse", "--is-shallow-repository", cwd=folder) == "true"
+    git("fetch", *(["--unshallow"] if shallow else []), "origin", ref, cwd=folder)
     git("checkout", "--force", "--detach", "FETCH_HEAD", cwd=folder)
     return folder
 

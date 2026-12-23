@@ -18,6 +18,7 @@ import markdown
 from markupsafe import Markup
 from PIL import Image
 
+import area_credits
 from items import GROUPS
 from tfn import GAMEDATA, Data
 from world import World
@@ -58,6 +59,11 @@ class Site:
         self.zips = {}
         self.extra_portraits = set()
         self.credits = json.loads((ROOT / "content" / "credits.json").read_text("utf8"))
+        fresh = area_credits.compute(Path(module), self.w)
+        if fresh is None:
+            print("No tfn-module history here, so area credits come from content/credits.json")
+        else:
+            self.credits["areas"] = fresh
 
     # ---- output helpers -------------------------------------------------
     def write(self, path, data):

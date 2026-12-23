@@ -31,7 +31,7 @@ Portraits get added on their own too: each section ends with a row of faces for 
 
 ## Credits
 
-`content/credits.json` holds who made each area and the credit line for each guide. Guides pick theirs with `credit:` at the top. Area credits come from tfn-module's history: with a full clone of the module, run `python tools/area_credits.py ../tfn-module` to refresh them. The credits page also shows the module's own in-game credits board word for word.
+`content/credits.json` holds who made each area and the credit line for each guide. Guides pick theirs with `credit:` at the top. Area credits are worked out from tfn-module's history on every build, so new areas get credited by themselves. The build downloads the module's full history for this (but not old file contents, so it stays small). Building from a shallow copy of the module falls back on the area credits saved in `content/credits.json`; `python tools/area_credits.py ../tfn-module` refreshes those from a full clone. The credits page also shows the module's own in-game credits board word for word.
 
 When a guide comes from someone else's writing, keep their words as they wrote them.
 
