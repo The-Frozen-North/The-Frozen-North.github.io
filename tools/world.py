@@ -17,6 +17,8 @@ EVENTS = {
     "eve_travelmer": "Travelling merchant", "eve_travelmer_nw": "Travelling merchant", "eve_wilderness": "Wild animals",
     "eve_wolves": "Wolves",
 }
+# equipment slots up to the neck and belt (bit flags below the ammo slots) are the ones a creature can drop from
+DROP_SLOTS = 0x800
 # the loot tables (seeded treasure chests) each LOOT_TYPE_ constant in inc_lootselect rolls from
 LOOT_POOLS = {"MISCCONS": {"misccons"}, "MISC": {"misc"}, "SCROLL": {"scrolls"}, "POTION": {"potions"}, "WEAPON_MELEE": {"melee"},
               "WEAPON_RANGE": {"range"}, "ARMOR": {"armor"}, "APPAREL": {"apparel"}, "JEWEL": {"jewels"}}
@@ -242,13 +244,13 @@ class World:
                 out[i] += int(num(r.get(k)))
         return out
 
-    def gear(self, g):
+    def gear(self, g, slots=False):
         out = []
         for e in g.get("Equip_ItemList") or []:
             ref = (e.get("EquippedRes") or e.get("TemplateResRef") or "").lower()
             raw = e if "PropertiesList" in e else self.d.res["uti"].get(ref)
             if raw:
-                out.append((ref, raw))
+                out.append((ref, raw, e.get("__struct_id", 0)) if slots else (ref, raw))
         return out
 
     def stats(self, g):
@@ -355,7 +357,8 @@ class World:
             "random_gear": bool(re.match(r"rand_", str(var.get("spawn_script", "")))),
             "slug": self.slug("creatures", name, ref), **self.stats(g),
         }
-        for r, raw in self.gear(g):
+        out["drops"] = {}
+        for r, raw, slot in self.gear(g, slots=True):
             if raw["BaseItem"] in CREATURE_WEAPONS:
                 continue
             it = self.item(r)
@@ -363,6 +366,10 @@ class World:
                 out["gear"].append(it)
                 if out not in it["worn"]:
                     it["worn"].append(out)
+            # inc_lootselect: when a creature rolls equipment of a tier, there's a 70% chance it drops something it has
+            # equipped of that tier instead. Only the eleven worn slots count (not ammo), and only items in the loot pool.
+            if it and slot and slot < DROP_SLOTS:
+                out["drops"][it["slug"]] = it
         self.creatures[key] = out
         return out
 
@@ -646,6 +653,7 @@ class World:
             it["tiers"].sort()
         # Common folk with nothing to say or sell are noise on their own page, but stay listed on the area
         for c in self.creatures.values():
+            c["drops"] = {slug for slug, it in c.get("drops", {}).items() if it["tiers"]}
             c["areas"] = [(self.areas[a], how) for a, how in c["where"].items()]
             c["areas"].sort(key=lambda x: (x[0]["cr"] or 0, x[0]["name"]))
         for m in self.merchants.values():

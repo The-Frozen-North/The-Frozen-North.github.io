@@ -3,7 +3,7 @@
 {%- for p in i.icon.parts or [] %}<img src="/i/{{ p }}.webp" alt="" loading="lazy">{% endfor -%}</span>
 {%- endmacro %}
 {% macro item(i) -%}<a class="il t{{ i.tiers[-1] if i.tiers else 0 }}" href="/items/{{ i.slug }}/" data-item="{{ i.slug }}">{{ i.name }}</a>{%- endmacro %}
-{% macro slot(i) -%}<a class="slot t{{ i.tiers[-1] if i.tiers else 0 }}" href="/items/{{ i.slug }}/" data-item="{{ i.slug }}">{{ icon(i) }}<span>{{ i.name }}</span></a>{%- endmacro %}
+{% macro slot(i, drops=False) -%}<a class="slot t{{ i.tiers[-1] if i.tiers else 0 }}{% if drops %} drops{% endif %}" href="/items/{{ i.slug }}/" data-item="{{ i.slug }}">{% if drops %}<i class="dropmark" title="Can drop when it dies, as tier {{ i.tiers|join(' or ') }} loot">Drops</i>{% endif %}{{ icon(i) }}<span>{{ i.name }}</span></a>{%- endmacro %}
 {% macro face(c) -%}
 <a class="face{% if c.boss %} boss{% endif %}" href="/creatures/{{ c.slug }}/">{% if c.portrait %}<img src="/p/{{ c.portrait }}.webp" alt="" loading="lazy" width="256" height="400">{% endif %}<b>{{ c.name }}</b>{% if caller %}<small>{{ caller() }}</small>{% elif c.kind == 'enemy' %}<small>{{ c.boss ~ ', ' if c.boss }}CR {{ c.cr|cr }}</small>{% endif %}</a>
 {%- endmacro %}

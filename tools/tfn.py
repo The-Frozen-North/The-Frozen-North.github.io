@@ -26,7 +26,9 @@ def simplify(x):
             ref = v.get("id", x.get("id", -1))
             return {"strref": ref, "text": text}
         return v.lower() if t == "resref" else v
-    return {k: simplify(v) for k, v in x.items() if isinstance(v, dict) and not DROP.match(k)}
+    # __struct_id is plain: it says which slot an equipped item is in
+    return {k: v if k == "__struct_id" else simplify(v) for k, v in x.items()
+            if (isinstance(v, dict) and not DROP.match(k)) or k == "__struct_id"}
 
 
 def load_json(path):

@@ -27,7 +27,7 @@
 {% if i.worn %}<li>Carried by the creatures below{% if not (i.loot or i.sold or i.quests or i.held) %}. It isn't in the random loot tables{% endif %}</li>{% endif %}
 {% if not (i.loot or i.sold or i.quests or i.held or i.worn) %}<li>No known source.</li>{% endif %}
 </ul>
-{% if i.worn %}<div class="faces small">{% for c in i.worn %}{{ m.face(c) }}{% endfor %}</div>{% endif %}
+{% if i.worn %}<div class="faces small">{% for c in i.worn %}{% if c.kind == 'enemy' and i.slug in c.drops %}{% call m.face(c) %}{{ c.boss ~ ', ' if c.boss }}CR {{ c.cr|cr }}<i class="dropmark" title="Can drop it when it dies">Drops it</i>{% endcall %}{% else %}{{ m.face(c) }}{% endif %}{% endfor %}</div>{% endif %}
 </section>
 {% if related %}<section><h2>More {{ i.type|lower }} items</h2>{{ m.itemrow(related) }}</section>{% endif %}
 </div>

@@ -24,7 +24,7 @@
 {% if c.sells %}<section><h2>Shop</h2><p><a class="btn" href="/merchants/{{ c.sells.slug }}/">See what {{ c.name }} sells</a></p></section>{% endif %}
 {% if c.quests %}<section><h2>Quests</h2><ul class="rows">{% for q in c.quests %}<li>{{ m.quest(q) }}</li>{% endfor %}</ul></section>{% endif %}
 <section><h2>Where</h2><ul class="rows cols">{% for a, how in c.areas %}<li>{{ m.area(a) }}{% if how == 'random' %} <small>random spawn</small>{% elif how == 'event' %} <small>random event</small>{% endif %}</li>{% endfor %}</ul></section>
-{% if c.gear %}<section><h2>Gear</h2>{{ m.itemrow(c.gear) }}{% if c.kind == 'enemy' %}<p class="note">When an enemy drops equipment, there's a 70% chance it's something it was wearing, if that item is the right tier.</p>{% endif %}</section>{% endif %}
+{% if c.gear %}<section><h2>Gear</h2><div class="slots">{% for i in c.gear %}{{ m.slot(i, c.kind == 'enemy' and i.slug in c.drops) }}{% endfor %}</div></section>{% endif %}
 {% if c.attacks or c.defences %}<section class="two">
 {% if c.attacks %}<div><h2>Natural attacks</h2><ul class="props">{% for x in c.attacks %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
 {% if c.defences %}<div><h2>Defences</h2><ul class="props">{% for x in c.defences %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
