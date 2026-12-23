@@ -148,3 +148,9 @@ kbd { font: 12px monospace; border: 1px solid var(--line); border-radius: 4px; p
 .prose .face img { margin: 0 0 7px; border: 0; border-radius: 0; }
 .mystery .q { flex: 0 0 64px; height: 64px; align-self: center; display: grid; place-items: center; font-size: 2.2rem; font-weight: 700; color: var(--t); border: 1px dashed var(--t); border-radius: 8px; background: rgba(255,255,255,.03); }
 .mystery .go { color: var(--t); } .mystery:hover .q { border-style: solid; }
+.chests { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.chest { display: flex; flex-direction: column; gap: 3px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: .92rem; line-height: 1.3; }
+.chest img, .chest .box { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; margin-bottom: 5px; }
+.chest .box { background: linear-gradient(#6b4a2b 0 38%, #c9a35a 38% 46%, #7a5532 46%); box-shadow: inset 0 0 0 2px #3a2714; }
+.chest small { color: var(--dim); } .chest b small { font-weight: 400; }
+.chest.q-high { border-color: var(--t5); } .chest.q-high > small { color: var(--t5); } .chest.q-medium > small { color: var(--t3); }

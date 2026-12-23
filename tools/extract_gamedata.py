@@ -129,6 +129,15 @@ def main(root):
         for n in rm.names("tga"):
             if re.match(r"po_.*l$", n):
                 seen.setdefault(n[:-1], rm.get(n, "tga"))
+        # placeables (chests, barrels, crates) have portraits too (po_plc_, po_px2_), often only in smaller sizes or as dds
+        for size in "hlms":
+            for n in sorted(set(rm.names("tga")) | set(rm.names("dds"))):
+                if re.match(rf"po_(plc|px\d)_.*{size}$", n) and n[:-1] not in seen:
+                    im = rm.image(n)
+                    if im:
+                        buf = io.BytesIO()
+                        im.convert("RGB").save(buf, "PNG")
+                        seen[n[:-1]] = buf.getvalue()
         for n, d in sorted(seen.items()):
             im = Image.open(io.BytesIO(d)).convert("RGB")
             # portrait art fills the top 200/256 of the texture, the rest is padding

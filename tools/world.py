@@ -456,7 +456,7 @@ class World:
                 "w": are["Width"], "h": are["Height"], "tileset": are["Tileset"].lower(), "setting": ts.get("name"),
                 "tiles": [(t["Tile_ID"], t["Tile_Orientation"]) for t in are["Tile_List"]],
                 "norest": bool(are.get("NoRest")), "interior": bool(ts.get("interior")), "creatures": {}, "npcs": {},
-                "random": [], "links": [], "marks": [], "treasure": Counter(), "locks": [], "events": [], "quests": [],
+                "random": [], "links": [], "marks": [], "treasure": Counter(), "containers": Counter(), "locks": [], "events": [], "quests": [],
                 "screen": None, "merchants": [], "hidemap": False,
             }
             scr = (d.row("loadscreens", are.get("LoadScreenID", 0)).get("bmpresref") or "").lower()
@@ -538,6 +538,8 @@ class World:
                 mark("quest", o, name)
             elif size in ("low", "medium", "high"):
                 area["treasure"][size] += 1
+                tpl = d.res["utp"].get((o.get("TemplateResRef") or "").lower(), {})
+                area["containers"][(name, size, self.portrait(o) or self.portrait(tpl))] += 1
                 if size == "high" or v.get("boss"):
                     mark("chest", o, name)
             if size and o.get("Locked"):

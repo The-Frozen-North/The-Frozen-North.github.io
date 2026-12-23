@@ -392,7 +392,11 @@ class Site:
                     "tiles": [x for t, r in a["tiles"] for x in (s["index"][t], r)], "pins": pins}
             level = f"Level {a['cr']}" if a["cr"] else "Safe area"
             self.search.append(["Area", a["name"], f"/areas/{a['slug']}/", level, 0])
-            self.page(f"/areas/{a['slug']}/", "area.html", a["name"], a=a, credit=self.credits.get("areas", {}).get(a["id"]), mapdata=json.dumps(data, separators=(",", ":")), found=found[a["slug"]],
+            rank = {"high": 0, "medium": 1, "low": 2}
+            chests = [{"name": n, "size": size, "portrait": pic, "count": k}
+                      for (n, size, pic), k in sorted(a["containers"].items(), key=lambda x: (rank[x[0][1]], -x[1], x[0][0]))]
+            self.extra_portraits |= {c["portrait"] for c in chests if c["portrait"]}
+            self.page(f"/areas/{a['slug']}/", "area.html", a["name"], a=a, chests=chests, credit=self.credits.get("areas", {}).get(a["id"]), mapdata=json.dumps(data, separators=(",", ":")), found=found[a["slug"]],
                       summary=f"Map of {a['name']}, with exits, enemies, quests and treasure.", og_image=f"/l/{a['screen']}.webp" if a["screen"] else None)
             region = a["region"]
             regions["Boats and ships" if region.startswith("On a ") else region].append(a)
