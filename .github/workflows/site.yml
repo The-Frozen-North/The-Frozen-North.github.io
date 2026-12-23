@@ -1,0 +1,56 @@
+name: Build site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # pick up module changes once a day even if nothing here changed
+  schedule:
+    - cron: "17 6 * * *"
+  # tfn-module can ask for a rebuild, see the README
+  repository_dispatch:
+    types: [module-updated]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: tfn-module branch, tag or commit
+        default: HEAD
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python build.py --ref "$MODULE_REF"
+        env:
+          MODULE_REF: ${{ inputs.ref || 'HEAD' }}
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

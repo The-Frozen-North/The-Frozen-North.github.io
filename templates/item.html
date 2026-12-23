@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+{{ m.crumbs('/items/', 'Items') }}
+<article class="itempage t{{ i.tiers[-1] if i.tiers else 0 }}">
+  <div class="show">{{ m.icon(i, 2) }}</div>
+  <div>
+    <h1>{{ i.name }}</h1>
+    <p class="chips"><span>{{ i.type }}</span>{% if i.tiers %}<span class="tier">Tier {{ i.tiers|join(', ') }}</span>{% endif %}{% if i.rarity %}<span>{{ i.rarity }} type</span>{% endif %}{% if i.loot and i.unique %}<span>Unique</span>{% endif %}{% if i.plot %}<span>Plot item</span>{% endif %}</p>
+    {% if i.props %}<ul class="props">{% for p in i.props %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+    <dl class="facts">
+      {% if i.damage %}<dt>Damage</dt><dd>{{ i.damage }}</dd><dt>Critical</dt><dd>{{ i.crit }}</dd>{% endif %}
+      {% if i.armor %}<dt>Base AC</dt><dd>{{ i.armor.ac }}</dd>{% if i.armor.dex and i.armor.dex|int < 50 %}<dt>Max Dex bonus</dt><dd>{{ i.armor.dex }}</dd>{% endif %}<dt>Check penalty</dt><dd>{{ i.armor.check or 0 }}</dd><dt>Spell failure</dt><dd>{{ i.armor.fail or 0 }}%</dd>{% endif %}
+      {% if i.level %}<dt>Level needed</dt><dd>{{ i.level }}</dd>{% endif %}
+      {% if i.value %}<dt>Value</dt><dd>{{ '{:,}'.format(i.value) }} gp</dd>{% endif %}
+      <dt>Weight</dt><dd>{{ i.weight }} lbs</dd>
+    </dl>
+    {% if i.desc %}<div class="lore">{{ i.desc|paras }}</div>{% endif %}
+  </div>
+</article>
+<section><h2>Where to get it</h2>
+<ul class="rows">
+{% if i.loot and i.tiers %}<li><b>Random loot.</b> Drops as tier {{ i.tiers|join(' or ') }} loot{% if i.tiers[0] == 4 %}, in areas of level 6 and up{% elif i.tiers[0] == 5 %}, in areas of level 9 and up{% endif %}. <a href="/guide/details/#loot-drops">How drops work</a></li>{% endif %}
+{% for s in i.sold %}<li>Sold by <a href="/merchants/{{ s.slug }}/">{{ s.owners[0].name }}</a>{% if s.areas %} in {{ m.area(s.areas[0]) }}{% endif %}</li>{% endfor %}
+{% for q in i.quests %}<li>Part of the {{ q.kind|lower }} {{ m.quest(q) }}</li>{% endfor %}
+{% for a in i.held %}<li>Found in {{ m.area(a) }}</li>{% endfor %}
+{% if i.worn %}<li>Carried by the creatures below{% if not (i.loot or i.sold or i.quests or i.held) %}. It isn't in the random loot tables{% endif %}</li>{% endif %}
+{% if not (i.loot or i.sold or i.quests or i.held or i.worn) %}<li>No known source.</li>{% endif %}
+</ul>
+{% if i.worn %}<div class="faces small">{% for c in i.worn %}{{ m.face(c) }}{% endfor %}</div>{% endif %}
+</section>
+{% if related %}<section><h2>More {{ i.type|lower }} items</h2>{{ m.itemrow(related) }}</section>{% endif %}
+</div>
+{% endblock %}

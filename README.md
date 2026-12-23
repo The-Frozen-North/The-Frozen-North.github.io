@@ -1,20 +1,70 @@
-## Pre-requisites
+# The Frozen North website
 
-Ruby 🔧
+The player guide and database for [The Frozen North](https://the-frozen-north.github.io), a Neverwinter Nights: Enhanced Edition server. It has a walkthrough, plus every item, enemy, area, quest and merchant.
 
-## Install 🔧
+The database pages come straight from [tfn-module](https://github.com/The-Frozen-North/tfn-module). Add an item or an area there, rebuild, and it shows up here.
 
-1. Clone repository
-2. Run `bundle install`
+## Build it
+
+You need Python 3.11 or newer and git.
 
 ```
-> bin/setup
+pip install -r requirements.txt
+python build.py --serve
 ```
 
-## Run 🏃
+That downloads the parts of tfn-module it needs into `.cache/`, builds the site into `_site/`, and serves it at http://localhost:8000. Run it again later and it pulls the latest module first.
 
-`bundle exec middleman server`
+If you already have the module checked out, use that copy instead:
 
-## Build 📦
+```
+python build.py --module ../tfn-module --serve
+```
 
-`bundle exec middleman build`
+`--ref some-branch` builds from another branch, tag or commit.
+
+## Editing guides
+
+Guide pages are markdown files in `content/guide/`. The bit at the top sets the title, section and order. Names of items, creatures, areas and quests turn into links on their own.
+
+## What's where
+
+- `build.py` fetches the module and runs the build
+- `tools/tfn.py` and `tools/world.py` read the module and link everything together
+- `tools/items.py` works out item properties, value, level and tier
+- `tools/render.py` writes the pages, using `templates/` and `static/`
+- `gamedata/` holds what we need from the game itself: portraits, icon parts, minimap tiles, load screens, 2DAs and text
+
+Item icons are stored in parts, the same way the game does it. The browser stacks the blade, guard and pommel of a sword, and dyes armor from the game's palettes. Maps get drawn from each tileset's minimap tiles.
+
+## Refreshing the game data
+
+GitHub can't see a game install, so `gamedata/` is committed. You only need to redo it if Beamdog changes something or the module starts using art that isn't in there:
+
+```
+pip install numpy
+python tools/extract_gamedata.py "C:/path/to/Neverwinter Nights"
+```
+
+## Publishing
+
+`.github/workflows/site.yml` builds and publishes the site when you push to `main`, once a day, and when you run it by hand from the Actions tab.
+
+In the repo settings, Pages has to have its source set to "GitHub Actions".
+
+To rebuild as soon as the module changes, make a fine-grained token that can write to this repo's contents, save it in tfn-module as a secret called `SITE_TOKEN`, and add this workflow there:
+
+```yaml
+name: Rebuild website
+on:
+  push:
+    branches: [master]
+    paths: ["src/**", "override/**", "seeded_database/**"]
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api repos/The-Frozen-North/The-Frozen-North.github.io/dispatches -f event_type=module-updated
+        env:
+          GH_TOKEN: ${{ secrets.SITE_TOKEN }}
+```

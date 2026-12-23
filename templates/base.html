@@ -1,0 +1,44 @@
+{% import "macros.html" as m with context %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }} | The Frozen North{% endblock %}</title>
+<meta name="description" content="{{ (summary or 'Guide and database for The Frozen North, a Neverwinter Nights: Enhanced Edition persistent world.')|truncate(180) }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ (summary or 'Guide and database for The Frozen North.')|truncate(180) }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ site_url }}{{ og_image or '/img/background.webp' }}">
+<meta name="theme-color" content="#0b121b">
+<link rel="canonical" href="{{ site_url }}{{ path }}">
+<link rel="icon" href="/img/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/img/site.webmanifest">
+{% block head %}{% endblock %}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="/css/site.css?v={{ v }}">
+<script>window.TFN={v:"{{ v }}"}</script>
+<script src="/js/site.js?v={{ v }}" defer></script>
+</head>
+<body class="{% block body %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/">The Frozen North</a>
+  <nav id="nav" aria-label="Main">
+    {% for href, label in nav %}<a href="{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <button class="find" type="button" data-search><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+</header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer class="foot">
+  <p><a href="https://discord.gg/qKqRUDZ">Discord</a> <a href="https://github.com/The-Frozen-North/tfn-module/">Server source</a> <a href="https://github.com/The-Frozen-North/The-Frozen-North.github.io">Site source</a> <a href="/server-rules/">Rules</a></p>
+  <p>Built {{ built }} from <a href="https://github.com/The-Frozen-North/tfn-module/{% if commit %}commit/{{ commit }}{% endif %}">tfn-module{% if commit %} {{ commit[:7] }}{% endif %}</a>. Game art belongs to Beamdog, BioWare and Wizards of the Coast.</p>
+</footer>
+<dialog id="search" aria-label="Search">
+  <form method="dialog"><input type="search" placeholder="Search items, enemies, areas, quests, guides" autocomplete="off" spellcheck="false" aria-label="Search the site"><button aria-label="Close">Esc</button></form>
+  <div class="results" role="listbox"></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}The Frozen North | A Neverwinter Nights: Enhanced Edition persistent world{% endblock %}
+{% block head %}<meta name="google-site-verification" content="tagMcA8Eff8PDrhb1mtbC9alW0wHrG8BeUtliB_UqFM">{% endblock %}
+{% block body %}home{% endblock %}
+{% block main %}
+<section class="hero">
+  <h1><img src="/img/logo.webp" alt="The Frozen North" width="926" height="128"></h1>
+  <p>A Neverwinter Nights: Enhanced Edition persistent world. Low magic, level 12 cap, a reworked original campaign, and no downloads. Play solo or bring friends.</p>
+  <button class="bigfind" type="button" data-search>Search {{ '{:,}'.format(n['items']) }} items, {{ n.enemies }} enemies and {{ n.areas }} areas</button>
+  <p class="join"><a class="btn" href="/guide/getting-started/">How to play</a> <a class="btn ghost" href="https://discord.gg/qKqRUDZ">Join the Discord</a></p>
+  <p class="addr">Direct connect <button type="button" data-copy="qlippoth.dyndns.org:6034">qlippoth.dyndns.org:6034</button> or <button type="button" data-copy="23.93.101.116:6034">23.93.101.116:6034</button></p>
+</section>
+<div class="wrap">
+<section>
+  <h2>Walkthrough</h2>
+  <ol class="acts">{% for p in walk %}<li><a href="{{ p.path }}"{% if p.art %} style="--art:url(/l/{{ p.art }}.webp)"{% endif %}><small>Levels {{ p.levels }}</small><b>{{ p.title }}</b></a></li>{% endfor %}</ol>
+</section>
+<section>
+  <h2>Who you'll be fighting</h2>
+  <div class="faces">{% for c in bosses %}{{ m.face(c) }}{% endfor %}</div>
+  <p><a href="/enemies/">All {{ n.enemies }} enemies</a></p>
+</section>
+<section>
+  <h2>What you might find</h2>
+  {{ m.itemrow(loot) }}
+  <p><a href="/items/">All {{ '{:,}'.format(n['items']) }} items</a></p>
+</section>
+<section>
+  <h2>Guides</h2>
+  <ul class="cards">{% for p in guides %}<li><a href="{{ p.path }}"><b>{{ p.title }}</b><span>{{ p.summary }}</span></a></li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

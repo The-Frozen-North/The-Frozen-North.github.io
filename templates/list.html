@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+<h1>{{ title }}</h1>
+<form class="filters" data-list="{{ list }}">
+  <input type="search" name="q" placeholder="{{ hint }}" aria-label="Filter by text" autocomplete="off">
+  {% for f in filters %}
+  {% if f.options %}<label>{{ f.label }}<select name="{{ f.name }}">{% if f.name != "sort" %}<option value="">Any</option>{% endif %}{% for o in f.options %}{% if o is string %}<option>{{ o }}</option>{% else %}<option value="{{ o[0] }}">{{ o[1] }}</option>{% endif %}{% endfor %}</select></label>
+  {% else %}<label class="num">{{ f.label }}<span><input type="number" name="{{ f.name }}0" min="0" max="{{ f.max }}" placeholder="0" aria-label="{{ f.label }} from"> to <input type="number" name="{{ f.name }}1" min="0" max="{{ f.max }}" placeholder="{{ f.max }}" aria-label="{{ f.label }} to"></span></label>{% endif %}
+  {% endfor %}
+  <button type="reset">Clear</button>
+</form>
+<p class="count" aria-live="polite">Loading</p>
+<div class="{{ 'grid' if list == 'items' else 'faces' }}" id="out"></div>
+<noscript><p>This list needs JavaScript.</p></noscript>
+</div>
+{% endblock %}

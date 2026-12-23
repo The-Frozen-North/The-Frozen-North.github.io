@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap doc">
+<aside>
+  <details class="side" open><summary>Guides</summary>
+  {% for name, pages in sections %}<h3>{{ name }}</h3><ul>{% for p in pages %}<li><a href="{{ p.path }}"{% if p.path == path %} aria-current="page"{% endif %}>{{ p.title }}{% if p.levels %} <small>{{ p.levels }}</small>{% endif %}</a></li>{% endfor %}</ul>{% endfor %}
+  </details>
+</aside>
+<article class="prose">
+  <h1>{{ page.title }}</h1>
+  {% if page.levels %}<p class="lede">Levels {{ page.levels }}</p>{% endif %}
+  {% if toc|length > 3 %}<details class="toc"{% if toc|length < 14 %} open{% endif %}><summary>On this page</summary><ul>{% for t in toc %}<li class="l{{ t.level }}"><a href="#{{ t.id }}">{{ t.name }}</a></li>{% endfor %}</ul></details>{% endif %}
+  {{ html }}
+  {% if page.credit == 'walkthrough' %}<p class="credit">From the community's <a href="https://docs.google.com/document/d/1ox0UqusxPWsaKzlo1jr_FUisf5GZO6NeHD5JQ2g5Ftc/">Guide to The Frozen North</a>, written in 2022 and updated in June 2023. Some details may have changed since.</p>
+  {% elif page.credit == 'treasure' %}<p class="credit">From the community's <a href="https://docs.google.com/document/d/1MuobXGEgmDkli41MOa0MP3_f9WqZEI0bc1aZkjuPsM4/">TFN Treasure Map Guide</a>.</p>{% endif %}
+  <nav class="pager">{% if prev %}<a href="{{ prev.path }}"><small>Previous</small>{{ prev.title }}</a>{% endif %}{% if next %}<a class="n" href="{{ next.path }}"><small>Next</small>{{ next.title }}</a>{% endif %}</nav>
+</article>
+</div>
+{% endblock %}

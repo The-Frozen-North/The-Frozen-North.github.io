@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+<h1>Quests and bounties</h1>
+<p>Bounties reset, so you can do them again. Most side quests only count what you do after you've picked them up.</p>
+<form class="filters" data-cards><input type="search" name="q" placeholder="Filter quests" aria-label="Filter quests" autocomplete="off">
+<label class="num">Level<span><input type="number" name="l0" min="0" max="12" placeholder="0" aria-label="Level from"> to <input type="number" name="l1" min="0" max="12" placeholder="12" aria-label="Level to"></span></label><button type="reset">Clear</button></form>
+{% for name, list in groups %}<section data-group><h2>{{ name }}</h2>
+<table class="table"><thead><tr><th>Name</th><th>Level</th><th>Starts with</th><th>Gold</th><th>XP</th><th>Item</th></tr></thead><tbody>
+{% for q in list %}<tr data-t="{{ q.name|lower }}" data-l="{{ q.level or 0 }}"><td>{{ m.quest(q) }}</td><td data-h="Level">{{ q.level or '' }}</td><td data-h="Starts with">{{ q.giver }}</td><td data-h="Gold">{{ '{:,}'.format(q.gold) if q.gold }}</td><td data-h="XP">{{ '{:,}'.format(q.xp) if q.xp }}</td><td data-h="Item">{% for i in q.loot %}{{ m.item(i) }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
+</tbody></table></section>{% endfor %}
+</div>
+{% endblock %}

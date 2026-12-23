@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="banner"{% if a.screen %} style="--art:url(/l/{{ a.screen }}.webp)"{% endif %}><div class="wrap">
+{{ m.crumbs('/areas/', 'Areas') }}
+<h1>{{ a.name }}</h1>
+<p class="chips">{% if a.cr %}<span>Level {{ a.cr }}</span>{% endif %}{% if a.setting %}<span>{{ a.setting }}</span>{% endif %}{% if a.norest %}<span>No resting</span>{% endif %}{% if a.ambush %}<span>Resting can be ambushed</span>{% endif %}{% if a.trapped %}<span>Traps</span>{% endif %}</p>
+</div></section>
+<div class="wrap">
+<section class="map" data-map='{{ mapdata }}'>
+  <div class="tools"><div class="layers"></div><div class="zoom"><button type="button" data-z="-1" aria-label="Zoom out">-</button><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="0">Fit</button></div></div>
+  <div class="view"><div class="sheet"><canvas aria-label="Map of {{ a.name }}"></canvas><div class="pins"></div></div></div>
+</section>
+{% if a.quests %}<section><h2>Quests here</h2><ul class="rows cols">{% for q in a.quests %}<li>{{ m.quest(q) }}</li>{% endfor %}</ul></section>{% endif %}
+{% if a.links %}<section><h2>Leads to</h2><ul class="rows cols">{% for b in a.links %}<li>{{ m.area(b) }}{% if b.cr %} <small>level {{ b.cr }}</small>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% if a.creatures %}<section><h2>Always here</h2><div class="faces small">{% for c, n in a.creatures.values() %}{% call m.face(c) %}{{ c.boss ~ ', ' if c.boss }}CR {{ c.cr|cr }}{% if n > 1 %}, x{{ n }}{% endif %}{% endcall %}{% endfor %}</div></section>{% endif %}
+{% if a.random %}<section><h2>Random spawns</h2>{% for r in a.random %}<div class="faces small">{% for c, one in r.creatures %}{% call m.face(c) %}CR {{ c.cr|cr }}{% if one %}, one at most{% endif %}{% endcall %}{% endfor %}{% if r.rare %}{% call m.face(r.rare) %}Rare, CR {{ r.rare.cr|cr }}{% endcall %}{% endif %}</div>{% endfor %}</section>{% endif %}
+{% if a.npcs %}<section><h2>People</h2><div class="faces small">{% for c, n in a.npcs.values() %}{% call m.face(c) %}{% if c.sells %}Merchant{% elif c.kind == 'companion' %}Can join you{% elif c.quests %}Quest{% elif n > 1 %}x{{ n }}{% endif %}{% endcall %}{% endfor %}</div></section>{% endif %}
+{% if a.treasure or a.locks or a.events %}<section class="two">
+{% if a.treasure %}<div><h2>Treasure</h2><p>Containers by quality: {% for k in ('high','medium','low') if a.treasure[k] %}{{ a.treasure[k] }} {{ k }}{{ ', ' if not loop.last }}{% endfor %}.</p></div>{% endif %}
+{% if a.events %}<div><h2>Random events</h2><p>{{ a.events|join(', ') }}. There's a 1 in 3 chance of one when the area loads.</p></div>{% endif %}
+{% if a.locks %}<div><h2>Locks</h2><ul class="rows">{% for l in a.locks %}<li>{{ l.name }}: {% if l.key %}needs a key{% else %}DC {{ l.dc }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+</section>{% endif %}
+{% if found %}<section><h2>Items found here</h2>{{ m.itemrow(found) }}</section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap narrow">
+{{ m.crumbs('/quests/', 'Quests') }}
+<h1>{{ q.name }}</h1>
+<p class="chips"><span>{{ q.kind }}</span>{% if q.level %}<span>Level {{ q.level }}</span>{% endif %}</p>
+<ol class="stages">{% for s in q.stages %}<li class="{{ 'end' if s.end }}">
+  <p>{{ s.text }}</p>
+  {% if s.needs %}<p class="note">Needs progress in {% for n, _ in s.needs %}{{ m.quest(n) }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  {% for e in s['from'] %}<div class="step">
+    <span>{% if e.source.slug %}{% if e.kill %}Kill{% elif e.drops %}Get {{ m.item(e.drops) }} from{% else %}See{% endif %} <a href="/creatures/{{ e.source.slug }}/">{{ e.source.name }}</a>{% else %}{{ e.source.object }}{% if e.drops %} (holds {{ m.item(e.drops) }}){% endif %}{% endif %} in {{ m.area(e.area) }}</span>
+    {% if e.gold or e.xp or e.item %}<span class="reward">{% if e.gold %}<b>{{ '{:,}'.format(e.gold) }} gp</b>{% endif %}{% if e.xp %}<b>{{ '{:,}'.format(e.xp) }} XP</b>{% endif %}{% if e.item %}{{ m.slot(e.item) }}{% endif %}</span>{% endif %}
+  </div>{% endfor %}
+</li>{% endfor %}</ol>
+<p class="note">XP is what a character of the quest's level gets. You get more below that level and less above it.</p>
+</div>
+{% endblock %}

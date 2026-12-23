@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+<h1>Areas</h1>
+<form class="filters" data-cards><input type="search" name="q" placeholder="Filter areas" aria-label="Filter areas" autocomplete="off">
+<label class="num">Level<span><input type="number" name="l0" min="0" max="20" placeholder="0" aria-label="Level from"> to <input type="number" name="l1" min="0" max="20" placeholder="20" aria-label="Level to"></span></label><button type="reset">Clear</button></form>
+{% for region, list in regions %}<section data-group><h2>{{ region }}</h2>
+<ul class="acts areas">{% for a in list %}<li data-t="{{ a.name|lower }}" data-l="{{ a.cr or 0 }}"><a href="/areas/{{ a.slug }}/"{% if a.screen %} data-art="/l/{{ a.screen }}.webp"{% endif %}><small>{% if a.cr %}Level {{ a.cr }}{% else %}Safe{% endif %}</small><b>{{ a.short }}</b></a></li>{% endfor %}</ul></section>{% endfor %}
+</div>
+{% endblock %}

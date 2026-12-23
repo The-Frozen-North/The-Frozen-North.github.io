@@ -1,0 +1,13 @@
+{% macro icon(i, scale=1) -%}
+<span class="icon" style="--w:{{ i.icon.size[0] }};--h:{{ i.icon.size[1] }};--s:{{ scale }}"{% if i.icon.dyed %} data-dyed="{{ i.icon.dyed|join(',') }}" data-dyes="{{ i.icon.dyes|join(',') }}"{% endif %}>
+{%- for p in i.icon.parts or [] %}<img src="/i/{{ p }}.webp" alt="" loading="lazy">{% endfor -%}</span>
+{%- endmacro %}
+{% macro item(i) -%}<a class="il t{{ i.tiers[-1] if i.tiers else 0 }}" href="/items/{{ i.slug }}/" data-item="{{ i.slug }}">{{ i.name }}</a>{%- endmacro %}
+{% macro slot(i) -%}<a class="slot t{{ i.tiers[-1] if i.tiers else 0 }}" href="/items/{{ i.slug }}/" data-item="{{ i.slug }}">{{ icon(i) }}<span>{{ i.name }}</span></a>{%- endmacro %}
+{% macro face(c) -%}
+<a class="face{% if c.boss %} boss{% endif %}" href="/creatures/{{ c.slug }}/">{% if c.portrait %}<img src="/p/{{ c.portrait }}.webp" alt="" loading="lazy" width="256" height="400">{% endif %}<b>{{ c.name }}</b>{% if caller %}<small>{{ caller() }}</small>{% elif c.kind == 'enemy' %}<small>{{ c.boss ~ ', ' if c.boss }}CR {{ c.cr|cr }}</small>{% endif %}</a>
+{%- endmacro %}
+{% macro area(a) -%}<a href="/areas/{{ a.slug }}/">{{ a.name }}</a>{%- endmacro %}
+{% macro quest(q) -%}<a href="/quests/{{ q.slug }}/">{{ q.name }}</a>{%- endmacro %}
+{% macro crumbs(href, label) -%}<p class="crumb"><a href="{{ href }}">{{ label }}</a></p>{%- endmacro %}
+{% macro itemrow(items) -%}<div class="slots">{% for i in items %}{{ slot(i) }}{% endfor %}</div>{%- endmacro %}

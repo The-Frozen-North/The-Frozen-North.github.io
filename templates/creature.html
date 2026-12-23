@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+{{ m.crumbs('/enemies/', 'Enemies') if c.kind == 'enemy' else m.crumbs('/people/', 'People') }}
+<article class="beast">
+  {% if c.portrait %}<img class="portrait" src="/p/{{ c.portrait }}.webp" alt="Portrait of {{ c.name }}" width="256" height="400">{% endif %}
+  <div>
+    <h1>{{ c.name }}</h1>
+    <p class="chips">{% if c.boss %}<span class="bosschip">{{ c.boss }}</span>{% endif %}{% if c.boss and not c.hostile %}<span>Friendly at first</span>{% endif %}{% if c.kind == 'companion' %}<span>Can join you</span>{% endif %}<span>{{ c.race }}</span>{% for x in c.classes %}<span>{{ x }}</span>{% endfor %}</p>
+    <dl class="stats">
+      <div><dt>CR</dt><dd>{{ c.cr|cr }}</dd></div>
+      <div><dt>Hit points</dt><dd>{{ c.hp[0] }}{% if c.hp[1] != c.hp[0] %} to {{ c.hp[1] }}{% endif %}</dd></div>
+      <div><dt>AC</dt><dd>{{ c.ac }}</dd></div>
+      <div><dt>Attack</dt><dd>{{ '%+d'|format(c.ab) }}</dd></div>
+      <div><dt>Fort</dt><dd>{{ '%+d'|format(c.saves[0]) }}</dd></div>
+      <div><dt>Reflex</dt><dd>{{ '%+d'|format(c.saves[1]) }}</dd></div>
+      <div><dt>Will</dt><dd>{{ '%+d'|format(c.saves[2]) }}</dd></div>
+    </dl>
+    <dl class="stats abil">{% for k, v in c.abilities.items() %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+    {% if c.desc %}<div class="lore">{{ c.desc|paras }}</div>{% endif %}
+    <p class="note">AC and attack are worked out from the blueprint and gear, before buffs.</p>
+  </div>
+</article>
+{% if c.sells %}<section><h2>Shop</h2><p><a class="btn" href="/merchants/{{ c.sells.slug }}/">See what {{ c.name }} sells</a></p></section>{% endif %}
+{% if c.quests %}<section><h2>Quests</h2><ul class="rows">{% for q in c.quests %}<li>{{ m.quest(q) }}</li>{% endfor %}</ul></section>{% endif %}
+<section><h2>Where</h2><ul class="rows cols">{% for a, how in c.areas %}<li>{{ m.area(a) }}{% if how == 'random' %} <small>random spawn</small>{% elif how == 'event' %} <small>random event</small>{% endif %}</li>{% endfor %}</ul></section>
+{% if c.gear %}<section><h2>Gear</h2>{{ m.itemrow(c.gear) }}{% if c.kind == 'enemy' %}<p class="note">When an enemy drops equipment, there's a 70% chance it's something it was wearing, if that item is the right tier.</p>{% endif %}</section>{% endif %}
+{% if c.attacks or c.defences %}<section class="two">
+{% if c.attacks %}<div><h2>Natural attacks</h2><ul class="props">{% for x in c.attacks %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+{% if c.defences %}<div><h2>Defences</h2><ul class="props">{% for x in c.defences %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+</section>{% endif %}
+{% if c.spells or c.special %}<section><h2>Spells</h2><dl class="spells">
+{% for lv, list in c.spells.items() %}<dt>Level {{ lv }}</dt><dd>{% for n, k in list if n %}{{ n }}{% if k > 1 %} x{{ k }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endfor %}
+{% if c.special %}<dt>Abilities</dt><dd>{% for n, k in c.special if n %}{{ n }}{% if k > 1 %} x{{ k }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+</dl></section>{% endif %}
+{% if c.skills or c.feats %}<section class="two">
+{% if c.skills %}<div><h2>Skill ranks</h2><p>{% for n, k in c.skills if n %}{{ n }} {{ k }}{{ ', ' if not loop.last }}{% endfor %}</p></div>{% endif %}
+{% if c.feats %}<div><h2>Feats</h2><p>{{ c.feats|join(', ') }}</p></div>{% endif %}
+</section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+<h1>Merchants</h1>
+<p>Stock refreshes 23 real hours after the last time, or when the server restarts. Charisma and Appraise change the prices.</p>
+<div class="faces">{% for s in shops %}<a class="face" href="/merchants/{{ s.slug }}/">{% if s.owners[0].portrait %}<img src="/p/{{ s.owners[0].portrait }}.webp" alt="" loading="lazy" width="256" height="400">{% endif %}<b>{{ s.owners[0].name }}</b><small>{{ s.areas[0].name if s.areas }}</small></a>{% endfor %}</div>
+</div>
+{% endblock %}

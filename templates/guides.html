@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap">
+<h1>Guide</h1>
+{% for name, pages in sections %}<section><h2>{{ name }}</h2>
+{% if name == 'Walkthrough' %}<ol class="acts">{% for p in pages %}<li><a href="{{ p.path }}"{% if p.art %} style="--art:url(/l/{{ p.art }}.webp)"{% endif %}><small>Levels {{ p.levels }}</small><b>{{ p.title }}</b></a></li>{% endfor %}</ol>
+{% else %}<ul class="cards">{% for p in pages %}<li><a href="{{ p.path }}"><b>{{ p.title }}</b><span>{{ p.summary }}</span></a></li>{% endfor %}</ul>{% endif %}</section>{% endfor %}
+</div>
+{% endblock %}
