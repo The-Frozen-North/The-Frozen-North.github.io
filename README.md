@@ -74,3 +74,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SITE_TOKEN }}
 ```
+
+## License
+
+The site's code and its own writing are under the [GNU Affero General Public License v3.0](LICENSE.md), the same license as tfn-module. The game files in `gamedata/` come from Neverwinter Nights: Enhanced Edition and belong to Beamdog, BioWare and Wizards of the Coast. Guides credited to other people come from their writing.
